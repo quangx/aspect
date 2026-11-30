@@ -1904,6 +1904,7 @@ namespace aspect
       ++min_level;
     constraints_v.resize(min_level, max_level);
     constraints_p.resize(min_level, max_level);
+    constraints_p_laplace.resize(min_level,max_level);
     dofhandlers_v.resize(min_level, max_level);
     dofhandlers_p.resize(min_level, max_level);
     dofhandlers_projection.resize(min_level, max_level);
@@ -2051,19 +2052,19 @@ namespace aspect
             // For w-BFBT, if velocity is free on a part of the boundary, we impose
             // Dirichlet 0 conditions for the pressure Laplace operator on the
             //same part.
-            if (this->get_parameters().use_bfbt &&
-                !(this->free_velocity_boundaries.empty())
-                && l<max_level)
+            auto &constraint_laplace=constraints_p_laplace[l];
+            constraint_laplace.copy_from(constraint);
+            if (!this->free_velocity_boundaries.empty() && this->get_parameters().use_bfbt)
               {
                 const IndexSet free_face_dofs = DoFTools::extract_boundary_dofs(dof_handler,
                                                                                 ComponentMask(),
                                                                                 this->free_velocity_boundaries);
                 for (const auto i : free_face_dofs)
-                  if (constraint.can_store_line(i) && !constraint.is_constrained(i))
-                    constraint.constrain_dof_to_zero(i);
+                  if (constraint_laplace.can_store_line(i) && !constraint_laplace.is_constrained(i))
+                    constraint_laplace.constrain_dof_to_zero(i);
 
               }
-
+            constraint_laplace.close();
             constraint.close();
           }
 
@@ -2082,7 +2083,7 @@ namespace aspect
               matrix_free = std::make_shared<MatrixFree<dim,double>>();
               matrix_free_objects.push_back(matrix_free);
               mg_matrices_Laplace[l].reinit(mapping, dofhandlers_v[l], dofhandlers_p[l],
-                                            constraints_v[l], constraints_p[l],
+                                            constraints_v[l], constraints_p_laplace[l],
                                             matrix_free);
               mg_matrices_Laplace_damped[l].initialize(matrix_free,
                                                        std::vector<unsigned int> {1},
@@ -2199,8 +2200,8 @@ namespace aspect
         for (unsigned int l = min_level; l < max_level; ++l)
           transfers_p[l + 1].reinit(dofhandlers_p[l + 1],
                                     dofhandlers_p[l],
-                                    constraints_p[l + 1],
-                                    constraints_p[l]);
+                                    constraints_p_laplace[l + 1],
+                                    constraints_p_laplace[l]);
 
         mg_transfer_Schur_complement  = std::make_unique<GCMGTransferType<dim,GMGNumberType>>(transfers_p, [&](const auto l, auto &vec)
         {
@@ -2237,14 +2238,14 @@ namespace aspect
         lumped_velocity_mass_matrix_finest_grid.compute_diagonal();
         lumped_velocity_mass_matrix_damped_finest_grid.compute_diagonal();
 
-        if (!this->free_velocity_boundaries.empty())
-          {
-            mg_matrices_Laplace[max_level].set_BCinvBT(mg_matrices_B_block[max_level], mg_matrices_BT_block[max_level],
-                                                       lumped_velocity_mass_matrix_finest_grid.get_matrix_diagonal_inverse()->get_vector());
-
-            mg_matrices_Laplace_damped[max_level].set_BCinvBT(mg_matrices_B_block[max_level], mg_matrices_BT_block[max_level],
-                                                              lumped_velocity_mass_matrix_damped_finest_grid.get_matrix_diagonal_inverse()->get_vector());
-          }
+//        if (!this->free_velocity_boundaries.empty())
+//          {
+//            mg_matrices_Laplace[max_level].set_BCinvBT(mg_matrices_B_block[max_level], mg_matrices_BT_block[max_level],
+//                                                       lumped_velocity_mass_matrix_finest_grid.get_matrix_diagonal_inverse()->get_vector());
+//
+//            mg_matrices_Laplace_damped[max_level].set_BCinvBT(mg_matrices_B_block[max_level], mg_matrices_BT_block[max_level],
+//                                                              lumped_velocity_mass_matrix_damped_finest_grid.get_matrix_diagonal_inverse()->get_vector());
+//          }
       }
     this->get_computing_timer().leave_subsection("Build Stokes preconditioner");
   }
@@ -2281,7 +2282,7 @@ namespace aspect
     std::size_t total = 0;
 
     for (auto l = min_level; l <= max_level; ++l)
-      total += constraints_v[l].memory_consumption() + constraints_p[l].memory_consumption();
+      total += constraints_v[l].memory_consumption() + constraints_p[l].memory_consumption() + constraints_p_laplace[l].memory_consumption();
 
     return total;
   }
