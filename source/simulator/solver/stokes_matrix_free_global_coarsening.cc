@@ -287,8 +287,17 @@ namespace aspect
             if (!has_dirichlet_face)
               continue;
 
-            const double a_r = std::pow(2.0, static_cast<int>(cell->level()) - 4);
-
+//            const double a_r = std::pow(2.0, static_cast<int>(cell->level()) - 4);
+            //Reference cell cize is just the largest
+      //coasrse cell diameter divided by 16. 
+      //The 16 just comes from trying to match
+      //the boundary corrections in Rudi et al (2017)
+      //on a 3d box.
+      double h_ref=0.0;
+      for(const auto &coarse_cell:this->get_triangulation().cell_iterators_on_level(0))
+        h_ref=std::max(h_ref,coarse_cell->diameter());
+      h_ref/=16.0;
+            const double a_r=h_ref/cell->diameter();
             cell->get_dof_indices(local_dof_indices_damped);
             for (const auto dof : local_dof_indices_damped)
               if (active_viscosity_vector_damped.get_partitioner()->in_local_range(dof))
@@ -2054,7 +2063,7 @@ namespace aspect
             //same part.
             auto &constraint_laplace=constraints_p_laplace[l];
             constraint_laplace.copy_from(constraint);
-            if (!this->free_velocity_boundaries.empty() && this->get_parameters().use_bfbt)
+            if (!this->free_velocity_boundaries.empty() && this->get_parameters().use_bfbt && l<max_level)
               {
                 const IndexSet free_face_dofs = DoFTools::extract_boundary_dofs(dof_handler,
                                                                                 ComponentMask(),
@@ -2238,14 +2247,14 @@ namespace aspect
         lumped_velocity_mass_matrix_finest_grid.compute_diagonal();
         lumped_velocity_mass_matrix_damped_finest_grid.compute_diagonal();
 
-//        if (!this->free_velocity_boundaries.empty())
-//          {
-//            mg_matrices_Laplace[max_level].set_BCinvBT(mg_matrices_B_block[max_level], mg_matrices_BT_block[max_level],
-//                                                       lumped_velocity_mass_matrix_finest_grid.get_matrix_diagonal_inverse()->get_vector());
-//
-//            mg_matrices_Laplace_damped[max_level].set_BCinvBT(mg_matrices_B_block[max_level], mg_matrices_BT_block[max_level],
-//                                                              lumped_velocity_mass_matrix_damped_finest_grid.get_matrix_diagonal_inverse()->get_vector());
-//          }
+        if (!this->free_velocity_boundaries.empty())
+          {
+            mg_matrices_Laplace[max_level].set_BCinvBT(mg_matrices_B_block[max_level], mg_matrices_BT_block[max_level],
+                                                       lumped_velocity_mass_matrix_finest_grid.get_matrix_diagonal_inverse()->get_vector());
+
+            mg_matrices_Laplace_damped[max_level].set_BCinvBT(mg_matrices_B_block[max_level], mg_matrices_BT_block[max_level],
+                                                              lumped_velocity_mass_matrix_damped_finest_grid.get_matrix_diagonal_inverse()->get_vector());
+          }
       }
     this->get_computing_timer().leave_subsection("Build Stokes preconditioner");
   }
