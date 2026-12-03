@@ -26,6 +26,7 @@
 #include <deal.II/fe/component_mask.h>
 #include <deal.II/fe/mapping_q.h>
 #include <deal.II/fe/mapping_q_cache.h>
+#include <deal.II/grid/grid_tools_geometry.h>
 #include <deal.II/numerics/vector_tools.h>
 
 #include <deal.II/matrix_free/tools.h>
@@ -271,6 +272,25 @@ namespace aspect
     for (const auto id : this->get_boundary_velocity_manager().get_tangential_boundary_velocity_indicators())
       dirichlet_ids.insert(id);   // normal component is constrained
 
+    //necessary to compute a bounding box
+    //because we do not want a_r to depend
+    //on how the coarse grid itself is defined.
+    //    we need to communicate the max and min of each
+    //    extent because each rank only contains a portion
+    //    of cells in the geometry.
+    const auto bounding_box=GridTools::compute_bounding_box(this->get_triangulation());
+    const auto &corners=bounding_box.get_boundary_points();
+    double L = 0.0;
+    for (unsigned int d = 0; d<dim; ++d)
+      {
+        const double lower_bound=Utilities::MPI::min(corners.first[d],
+                                                     this->get_mpi_communicator());
+        const double upper_bound=Utilities::MPI::max(corners.second[d],
+                                                     this->get_mpi_communicator());
+        L=std::max(L, upper_bound-lower_bound);
+      }
+    L=Utilities::MPI::max(L, this->get_mpi_communicator());
+    const double h_ref = L/16.0;
     {
       std::vector<types::global_dof_index> local_dof_indices_damped(dof_handler_projection.get_fe().dofs_per_cell);
       for (const auto &cell : dof_handler_projection.active_cell_iterators())
@@ -287,17 +307,7 @@ namespace aspect
             if (!has_dirichlet_face)
               continue;
 
-//            const double a_r = std::pow(2.0, static_cast<int>(cell->level()) - 4);
-            //Reference cell cize is just the largest
-      //coasrse cell diameter divided by 16. 
-      //The 16 just comes from trying to match
-      //the boundary corrections in Rudi et al (2017)
-      //on a 3d box.
-      double h_ref=0.0;
-      for(const auto &coarse_cell:this->get_triangulation().cell_iterators_on_level(0))
-        h_ref=std::max(h_ref,coarse_cell->diameter());
-      h_ref/=16.0;
-            const double a_r=h_ref/cell->diameter();
+            const double a_r=h_ref/cell->minimum_vertex_distance();
             cell->get_dof_indices(local_dof_indices_damped);
             for (const auto dof : local_dof_indices_damped)
               if (active_viscosity_vector_damped.get_partitioner()->in_local_range(dof))
