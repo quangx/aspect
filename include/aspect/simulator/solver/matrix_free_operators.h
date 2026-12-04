@@ -812,7 +812,7 @@ namespace aspect
     };
 
     template <class StokesMatrixType, class AOperatorType, class BOperatorType, class BTOperatorType, class SchurComplementMatrixType,class VectorType, class PreconditionerMp>
-    class DiagBFBT: public internal::SchurComplementOperator<VectorType>
+    class WeightedBFBT: public internal::SchurComplementOperator<VectorType>
     {
       public:
         /**
@@ -834,7 +834,7 @@ namespace aspect
          * @param pressure_laplace_has_nullspace Flag that determines how boundary conditions are handled for the
          * pressure Laplace operator.
          */
-        DiagBFBT(const PreconditionerMp &mp_preconditioner,
+        WeightedBFBT(const PreconditionerMp &mp_preconditioner,
                  const PreconditionerMp &mp_preconditioner_damped,
                  const bool do_solve_schur_complement,
                  const double solver_tolerance,

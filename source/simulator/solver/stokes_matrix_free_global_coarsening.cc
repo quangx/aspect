@@ -307,7 +307,8 @@ namespace aspect
             if (!has_dirichlet_face)
               continue;
 
-            const double a_r=h_ref/cell->minimum_vertex_distance();
+//            const double a_r=h_ref/cell->minimum_vertex_distance();
+            const double a_r=1.0;
             cell->get_dof_indices(local_dof_indices_damped);
             for (const auto dof : local_dof_indices_damped)
               if (active_viscosity_vector_damped.get_partitioner()->in_local_range(dof))
@@ -1492,9 +1493,9 @@ namespace aspect
 
 
 
-        using DiagBFBTType = MatrixFreeStokesOperators::DiagBFBT<StokesMatrixType, ABlockMatrixType, BBlockOperatorType, BTBlockOperatorType, SchurComplementMatrixType, VectorType, GMGPreconditioner>;
+        using WeightedBFBTType = MatrixFreeStokesOperators::WeightedBFBT<StokesMatrixType, ABlockMatrixType, BBlockOperatorType, BTBlockOperatorType, SchurComplementMatrixType, VectorType, GMGPreconditioner>;
 
-        schur_approximation_cheap = std::make_unique<DiagBFBTType>(
+        schur_approximation_cheap = std::make_unique<WeightedBFBTType>(
                                       prec_Laplace,
                                       prec_Laplace_damped,
                                       /*do_solve_schur_complement*/ false,
@@ -1509,7 +1510,7 @@ namespace aspect
                                       constraints_p[max_level],
                                       this->pressure_laplace_has_nullspace);
 
-        schur_approximation_expensive = std::make_unique<DiagBFBTType>(
+        schur_approximation_expensive = std::make_unique<WeightedBFBTType>(
                                           prec_Laplace,
                                           prec_Laplace_damped,
                                           /*do_solve_schur_complement*/ true,

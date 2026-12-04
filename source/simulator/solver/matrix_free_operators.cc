@@ -1665,7 +1665,7 @@ namespace aspect
         v.local_element(i) -= mean;
   }
   template <class StokesMatrixType, class AOperatorType, class BOperatorType, class BTOperatorType,class SchurComplementMatrixType, class VectorType, class PreconditionerMp>
-  MatrixFreeStokesOperators::DiagBFBT<StokesMatrixType, AOperatorType, BOperatorType, BTOperatorType, SchurComplementMatrixType, VectorType, PreconditionerMp>::DiagBFBT(
+  MatrixFreeStokesOperators::WeightedBFBT<StokesMatrixType, AOperatorType, BOperatorType, BTOperatorType, SchurComplementMatrixType, VectorType, PreconditionerMp>::WeightedBFBT(
     const PreconditionerMp &mp_preconditioner,
     const PreconditionerMp &mp_preconditioner_damped,
     const bool do_solve_schur_complement,
@@ -1697,7 +1697,7 @@ namespace aspect
   }
 
   template <class StokesMatrixType, class AOperatorType, class BOperatorType, class BTOperatorType, class SchurComplementMatrixType, class VectorType, class PreconditionerMp>
-  void MatrixFreeStokesOperators::DiagBFBT<StokesMatrixType, AOperatorType, BOperatorType, BTOperatorType, SchurComplementMatrixType, VectorType, PreconditionerMp>::vmult(
+  void MatrixFreeStokesOperators::WeightedBFBT<StokesMatrixType, AOperatorType, BOperatorType, BTOperatorType, SchurComplementMatrixType, VectorType, PreconditionerMp>::vmult(
     VectorType &dst, const VectorType &src) const
   {
 
@@ -1839,8 +1839,8 @@ namespace aspect
 
     catch (const std::exception &exc)
       {
-        Utilities::throw_linear_solver_failure_exception("iterative (DiagBFBT) solver",
-                                                         "DiagBFBT::vmult",
+        Utilities::throw_linear_solver_failure_exception("iterative (WeightedBFBT) solver",
+                                                         "WeightedBFBT::vmult",
                                                          std::vector<SolverControl> {},
                                                          exc,
                                                          src.get_mpi_communicator());
@@ -1848,7 +1848,7 @@ namespace aspect
   }
 
   template <class StokesMatrixType, class AOperatorType, class BOperatorType, class BTOperatorType, class SchurComplementMatrixType, class VectorType, class PreconditionerMp>
-  unsigned int MatrixFreeStokesOperators::DiagBFBT<StokesMatrixType, AOperatorType, BOperatorType, BTOperatorType, SchurComplementMatrixType, VectorType, PreconditionerMp>::n_iterations() const
+  unsigned int MatrixFreeStokesOperators::WeightedBFBT<StokesMatrixType, AOperatorType, BOperatorType, BTOperatorType, SchurComplementMatrixType, VectorType, PreconditionerMp>::n_iterations() const
   {
     return n_iterations_;
   }
@@ -1907,14 +1907,14 @@ namespace aspect
                                                               MatrixFreeStokesOperators::BTBlockOperator<dim,2,GMGNumberType>>; \
   template class MatrixFreeStokesOperators::BC_invBT_Operator<MatrixFreeStokesOperators::BBlockOperator<dim,3,GMGNumberType>, \
                                                               MatrixFreeStokesOperators::BTBlockOperator<dim,3,GMGNumberType>>; \
-  template class MatrixFreeStokesOperators::DiagBFBT<MatrixFreeStokesOperators::StokesOperator<dim,2,double>, \
+  template class MatrixFreeStokesOperators::WeightedBFBT<MatrixFreeStokesOperators::StokesOperator<dim,2,double>, \
                                                      MatrixFreeStokesOperators::ABlockOperator<dim,2,double>, \
                                                      MatrixFreeStokesOperators::BBlockOperator<dim,2,double>, \
                                                      MatrixFreeStokesOperators::BTBlockOperator<dim,2,double>, \
                                                      MatrixFreeStokesOperators::MassMatrixOperator<dim,1,double>, \
                                                      dealii::LinearAlgebra::distributed::Vector<GMGNumberType>, \
                                                      PreconditionMG<dim, dealii::LinearAlgebra::distributed::Vector<GMGNumberType>, MGTransferType<dim,GMGNumberType>>>; \
-  template class MatrixFreeStokesOperators::DiagBFBT<MatrixFreeStokesOperators::StokesOperator<dim,3,double>, \
+  template class MatrixFreeStokesOperators::WeightedBFBT<MatrixFreeStokesOperators::StokesOperator<dim,3,double>, \
                                                      MatrixFreeStokesOperators::ABlockOperator<dim,3,double>, \
                                                      MatrixFreeStokesOperators::BBlockOperator<dim,3,double>, \
                                                      MatrixFreeStokesOperators::BTBlockOperator<dim,3,double>, \
