@@ -319,8 +319,6 @@ namespace aspect
       LumpedVelocityMassMatrixType lumped_velocity_mass_matrix;
       LumpedVelocityMassMatrixType lumped_velocity_mass_matrix_damped;
 
-      GMGBBlockOperatorType  B_block_finest;
-      GMGBTBlockOperatorType BT_block_finest;
       GMGLumpedVelocityMassMatrixType lumped_velocity_mass_matrix_finest_grid;
       GMGLumpedVelocityMassMatrixType lumped_velocity_mass_matrix_damped_finest_grid;
 

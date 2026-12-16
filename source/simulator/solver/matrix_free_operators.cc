@@ -1664,8 +1664,8 @@ namespace aspect
       if (!constraints.is_constrained(part.local_to_global(i)))
         v.local_element(i) -= mean;
   }
-  template <class StokesMatrixType, class AOperatorType, class BOperatorType, class BTOperatorType,class SchurComplementMatrixType, class VectorType, class PreconditionerMp>
-  MatrixFreeStokesOperators::WeightedBFBT<StokesMatrixType, AOperatorType, BOperatorType, BTOperatorType, SchurComplementMatrixType, VectorType, PreconditionerMp>::WeightedBFBT(
+  template <class StokesMatrixType, class AOperatorType, class BOperatorType, class BTOperatorType,  class VectorType, class PreconditionerMp>
+  MatrixFreeStokesOperators::WeightedBFBT<StokesMatrixType, AOperatorType, BOperatorType, BTOperatorType,  VectorType, PreconditionerMp>::WeightedBFBT(
     const PreconditionerMp &mp_preconditioner,
     const PreconditionerMp &mp_preconditioner_damped,
     const bool do_solve_schur_complement,
@@ -1676,7 +1676,6 @@ namespace aspect
     const AOperatorType &A_operator,
     const BOperatorType &B_operator,
     const BTOperatorType &BT_operator,
-    const SchurComplementMatrixType &mp_matrix,
     const dealii::AffineConstraints<double> &constraints,
     const bool pressure_laplace_has_nullspace)
     : n_iterations_(0),
@@ -1690,14 +1689,13 @@ namespace aspect
       A_operator(A_operator),
       B_operator(B_operator),
       BT_operator(BT_operator),
-      mp_matrix(mp_matrix),
       constraints(constraints),
       pressure_laplace_has_nullspace(pressure_laplace_has_nullspace)
   {
   }
 
-  template <class StokesMatrixType, class AOperatorType, class BOperatorType, class BTOperatorType, class SchurComplementMatrixType, class VectorType, class PreconditionerMp>
-  void MatrixFreeStokesOperators::WeightedBFBT<StokesMatrixType, AOperatorType, BOperatorType, BTOperatorType, SchurComplementMatrixType, VectorType, PreconditionerMp>::vmult(
+  template <class StokesMatrixType, class AOperatorType, class BOperatorType, class BTOperatorType, class VectorType, class PreconditionerMp>
+  void MatrixFreeStokesOperators::WeightedBFBT<StokesMatrixType, AOperatorType, BOperatorType, BTOperatorType,  VectorType, PreconditionerMp>::vmult(
     VectorType &dst, const VectorType &src) const
   {
 
@@ -1847,8 +1845,8 @@ namespace aspect
       }
   }
 
-  template <class StokesMatrixType, class AOperatorType, class BOperatorType, class BTOperatorType, class SchurComplementMatrixType, class VectorType, class PreconditionerMp>
-  unsigned int MatrixFreeStokesOperators::WeightedBFBT<StokesMatrixType, AOperatorType, BOperatorType, BTOperatorType, SchurComplementMatrixType, VectorType, PreconditionerMp>::n_iterations() const
+  template <class StokesMatrixType, class AOperatorType, class BOperatorType, class BTOperatorType, class VectorType, class PreconditionerMp>
+  unsigned int MatrixFreeStokesOperators::WeightedBFBT<StokesMatrixType, AOperatorType, BOperatorType, BTOperatorType, VectorType, PreconditionerMp>::n_iterations() const
   {
     return n_iterations_;
   }
@@ -1875,8 +1873,8 @@ namespace aspect
   template class MatrixFreeStokesOperators::BTBlockOperator<dim,3,GMGNumberType>; \
   template class MatrixFreeStokesOperators::BBlockOperator<dim,2,GMGNumberType>;\
   template class MatrixFreeStokesOperators::BBlockOperator<dim,3,GMGNumberType>;\
-  template class MatrixFreeStokesOperators::MassMatrixOperator<dim,1,GMGNumberType>; \
-  template class MatrixFreeStokesOperators::MassMatrixOperator<dim,2,GMGNumberType>; \
+  template class MatrixFreeStokesOperators::MassMatrixOperator<dim,1,GMGNumberType>;\
+  template class MatrixFreeStokesOperators::MassMatrixOperator<dim,2,GMGNumberType>;\
   template struct MatrixFreeStokesOperators::OperatorCellData<dim, GMGNumberType>; \
   template void MatrixFreeStokesOperators::fill_active_cell_data<dim, GMGNumberType>( \
       const DoFHandler<dim> &, \
@@ -1911,14 +1909,12 @@ namespace aspect
                                                          MatrixFreeStokesOperators::ABlockOperator<dim,2,double>, \
                                                          MatrixFreeStokesOperators::BBlockOperator<dim,2,double>, \
                                                          MatrixFreeStokesOperators::BTBlockOperator<dim,2,double>, \
-                                                         MatrixFreeStokesOperators::MassMatrixOperator<dim,1,double>, \
                                                          dealii::LinearAlgebra::distributed::Vector<GMGNumberType>, \
                                                          PreconditionMG<dim, dealii::LinearAlgebra::distributed::Vector<GMGNumberType>, MGTransferType<dim,GMGNumberType>>>; \
   template class MatrixFreeStokesOperators::WeightedBFBT<MatrixFreeStokesOperators::StokesOperator<dim,3,double>, \
                                                          MatrixFreeStokesOperators::ABlockOperator<dim,3,double>, \
                                                          MatrixFreeStokesOperators::BBlockOperator<dim,3,double>, \
                                                          MatrixFreeStokesOperators::BTBlockOperator<dim,3,double>, \
-                                                         MatrixFreeStokesOperators::MassMatrixOperator<dim,2,double>, \
                                                          dealii::LinearAlgebra::distributed::Vector<GMGNumberType>, \
                                                          PreconditionMG<dim, dealii::LinearAlgebra::distributed::Vector<GMGNumberType>, MGTransferType<dim,GMGNumberType>>>; \
   template class internal::MGSmootherRemoveNullspace< \

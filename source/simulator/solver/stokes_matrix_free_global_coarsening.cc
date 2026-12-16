@@ -1499,7 +1499,7 @@ namespace aspect
 
 
 
-        using WeightedBFBTType = MatrixFreeStokesOperators::WeightedBFBT<StokesMatrixType, ABlockMatrixType, BBlockOperatorType, BTBlockOperatorType, SchurComplementMatrixType, VectorType, GMGPreconditioner>;
+        using WeightedBFBTType = MatrixFreeStokesOperators::WeightedBFBT<StokesMatrixType, ABlockMatrixType, BBlockOperatorType, BTBlockOperatorType,  VectorType, GMGPreconditioner>;
 
         schur_approximation_cheap = std::make_unique<WeightedBFBTType>(
                                       prec_Laplace,
@@ -1512,7 +1512,6 @@ namespace aspect
                                       A_block_matrix,
                                       B_block,
                                       BT_block,
-                                      Schur_complement_block_matrix,
                                       constraints_p[max_level],
                                       this->pressure_laplace_has_nullspace);
 
@@ -1527,7 +1526,6 @@ namespace aspect
                                           A_block_matrix,
                                           B_block,
                                           BT_block,
-                                          Schur_complement_block_matrix,
                                           constraints_p[max_level],
                                           this->pressure_laplace_has_nullspace);
       }

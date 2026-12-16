@@ -178,7 +178,7 @@ namespace aspect
 
 
     /**
-     *  Implemed the block Schur preconditioner of form
+     *  Implements the block Schur preconditioner of form
      *  [A B^T
      *   0 S]^{-1}
      */

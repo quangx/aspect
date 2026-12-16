@@ -811,7 +811,7 @@ namespace aspect
 
     };
 
-    template <class StokesMatrixType, class AOperatorType, class BOperatorType, class BTOperatorType, class SchurComplementMatrixType,class VectorType, class PreconditionerMp>
+    template <class StokesMatrixType, class AOperatorType, class BOperatorType, class BTOperatorType, class VectorType, class PreconditionerMp>
     class WeightedBFBT: public internal::SchurComplementOperator<VectorType>
     {
       public:
@@ -829,7 +829,6 @@ namespace aspect
          * @param A_operator The velocity block operator.
          * @param B_operator The B block operator.
          * @param BT_operator The B^T block operator.
-         * @param mp_matrix Pressure mass matrix used as preconditioner for BC^{-1}B^T.
          * @param constraints Affineconstraints used for boundary corrections.
          * @param pressure_laplace_has_nullspace Flag that determines how boundary conditions are handled for the
          * pressure Laplace operator.
@@ -844,7 +843,6 @@ namespace aspect
                      const AOperatorType &A_operator,
                      const BOperatorType &B_operator,
                      const BTOperatorType &BT_operator,
-                     const SchurComplementMatrixType &mp_matrix,
                      const dealii::AffineConstraints<double> &constraints,
                      const bool pressure_laplace_has_nullspace);
 
@@ -865,7 +863,6 @@ namespace aspect
         const AOperatorType &A_operator;
         const BOperatorType &B_operator;
         const BTOperatorType &BT_operator;
-        const SchurComplementMatrixType &mp_matrix;
         const dealii::AffineConstraints<double> &constraints;
         const bool pressure_laplace_has_nullspace;
     };
