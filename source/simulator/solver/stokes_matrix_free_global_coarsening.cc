@@ -1035,13 +1035,9 @@ namespace aspect
     using MSmootherLaplaceType = PreconditionChebyshev<GMGLaplaceType,VectorType>;
     mg::SmootherRelaxation<MSmootherLaplaceType, VectorType>
     mg_smoother_Laplace(4);
-    internal::MGSmootherRemoveNullspace<VectorType, mg::SmootherRelaxation<MSmootherLaplaceType, VectorType>> mg_smoother_Laplace_remove_ns;
-    mg_smoother_Laplace_remove_ns.initialize(mg_smoother_Laplace);
 
     mg::SmootherRelaxation<MSmootherLaplaceType, VectorType>
     mg_smoother_Laplace_damped(4);
-    internal::MGSmootherRemoveNullspace<VectorType, mg::SmootherRelaxation<MSmootherLaplaceType, VectorType>> mg_smoother_Laplace_damped_remove_ns;
-    mg_smoother_Laplace_damped_remove_ns.initialize(mg_smoother_Laplace_damped);
     {
       MGLevelObject<typename MSmootherType::AdditionalData> smoother_data_Schur;
       smoother_data_Schur.resize(min_level, max_level);

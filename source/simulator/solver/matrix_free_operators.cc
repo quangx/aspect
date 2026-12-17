@@ -63,32 +63,6 @@ namespace aspect
   namespace internal
   {
 
-    template<typename VectorType, typename SmootherType>
-    void MGSmootherRemoveNullspace<VectorType, SmootherType>::clear()
-    {}
-
-    template<typename VectorType, typename SmootherType>
-    void MGSmootherRemoveNullspace<VectorType, SmootherType>::smooth(const unsigned int level,
-                                                                     VectorType &dst, const VectorType &src) const
-    {
-      smoother->smooth(level, dst, src);
-      dst.add(-dst.mean_value());
-    }
-
-
-    template<typename VectorType, typename SmootherType>
-    void MGSmootherRemoveNullspace<VectorType, SmootherType>::apply(const unsigned int level, VectorType &dst,
-                                                                    const VectorType &src) const
-    {
-      smoother->apply(level,dst,src);
-      dst.add(-dst.mean_value());
-    }
-
-    template<typename VectorType, typename SmootherType>
-    void MGSmootherRemoveNullspace<VectorType, SmootherType>::initialize(const SmootherType &smoother)
-    {
-      this->smoother=&smoother;
-    }
     template<typename VectorType>
 
     void MGCoarseGridApplySmootherRemoveNullspace<VectorType>::operator()(const unsigned int level,
@@ -1916,26 +1890,7 @@ namespace aspect
                                                          MatrixFreeStokesOperators::BBlockOperator<dim,3,double>, \
                                                          MatrixFreeStokesOperators::BTBlockOperator<dim,3,double>, \
                                                          dealii::LinearAlgebra::distributed::Vector<GMGNumberType>, \
-                                                         PreconditionMG<dim, dealii::LinearAlgebra::distributed::Vector<GMGNumberType>, MGTransferType<dim,GMGNumberType>>>; \
-  template class internal::MGSmootherRemoveNullspace< \
-                                                      dealii::LinearAlgebra::distributed::Vector<GMGNumberType>, \
-                                                      dealii::mg::SmootherRelaxation< \
-                                                          dealii::PreconditionChebyshev< \
-                                                              MatrixFreeStokesOperators::PressureLaplaceOperator<dim,1,GMGNumberType, \
-                                                                  MatrixFreeStokesOperators::BBlockOperator<dim,2,GMGNumberType>, \
-                                                                  MatrixFreeStokesOperators::BTBlockOperator<dim,2,GMGNumberType>>, \
-                                                              dealii::LinearAlgebra::distributed::Vector<GMGNumberType>>, \
-                                                          dealii::LinearAlgebra::distributed::Vector<GMGNumberType>>>; \
-  template class internal::MGSmootherRemoveNullspace< \
-                                                      dealii::LinearAlgebra::distributed::Vector<GMGNumberType>, \
-                                                      dealii::mg::SmootherRelaxation< \
-                                                          dealii::PreconditionChebyshev< \
-                                                              MatrixFreeStokesOperators::PressureLaplaceOperator<dim,2,GMGNumberType, \
-                                                                  MatrixFreeStokesOperators::BBlockOperator<dim,3,GMGNumberType>, \
-                                                                  MatrixFreeStokesOperators::BTBlockOperator<dim,3,GMGNumberType>>, \
-                                                              dealii::LinearAlgebra::distributed::Vector<GMGNumberType>>, \
-                                                          dealii::LinearAlgebra::distributed::Vector<GMGNumberType>>>; \
-
+                                                         PreconditionMG<dim, dealii::LinearAlgebra::distributed::Vector<GMGNumberType>, MGTransferType<dim,GMGNumberType>>>; 
   ASPECT_INSTANTIATE(INSTANTIATE)
 
 #undef INSTANTIATE

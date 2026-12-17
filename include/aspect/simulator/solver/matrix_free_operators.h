@@ -49,24 +49,8 @@ namespace aspect
   {
 
     /**
-     * Applies nullspace removal in coarser grids in v cycle.
-     */
-    template<typename VectorType, typename SmootherType>
-    class MGSmootherRemoveNullspace: public dealii::MGSmootherBase<VectorType>
-    {
-      public:
-
-        virtual void smooth(const unsigned int level, VectorType &dst, const VectorType &src) const override;
-        virtual void apply(const unsigned int level, VectorType &dst, const VectorType &src) const override;
-        virtual void clear() override;
-        void initialize(const SmootherType &smoother);
-
-      private:
-        const SmootherType *smoother=nullptr;
-    };
-    /**
       * Applies the coarse grid solve with a mean value nullspace removal.
-      * Used in diag A bfbt BC^{-1}B^T v-cycle.
+      * Used in w-BFBT A bfbt BC^{-1}B^T v-cycle.
       */
     template <typename VectorType>
     class MGCoarseGridApplySmootherRemoveNullspace: public dealii::MGCoarseGridBase<VectorType>
