@@ -16,14 +16,15 @@ set Use years instead of seconds           = false
 # Follow as closely as possible the parameters from Rudi et al. (2017)
 subsection Solver parameters
   subsection Stokes solver parameters
-    set Stokes solver type = block AMG
+    set Stokes solver type = block GMG
     set Use full A block as preconditioner              = true
     set Number of cheap Stokes solver steps             = 500
     set Maximum number of expensive Stokes solver steps = 1000
     set Linear solver tolerance                         = 1e-6
     set GMRES solver restart length                     = 100
-    set Use weighted BFBT for Schur complement          = false
+    set Use weighted BFBT for Schur complement          = true
     set Krylov method for cheap solver steps            = GMRES
+    set Stokes GMG type                                 = global coarsening
   end
 
   subsection AMG parameters
@@ -51,7 +52,7 @@ end
 
 subsection Material model
   set Model name = nsinker
-  set Material averaging = none
+  set Material averaging = harmonic average
 
   subsection NSinker
     set Number of sinkers = 8

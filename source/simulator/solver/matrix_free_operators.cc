@@ -1804,7 +1804,7 @@ namespace aspect
                                                          MatrixFreeStokesOperators::BBlockOperator<dim,3,double>, \
                                                          MatrixFreeStokesOperators::BTBlockOperator<dim,3,double>, \
                                                          dealii::LinearAlgebra::distributed::Vector<GMGNumberType>, \
-                                                         PreconditionMG<dim, dealii::LinearAlgebra::distributed::Vector<GMGNumberType>, MGTransferType<dim,GMGNumberType>>>; 
+                                                         PreconditionMG<dim, dealii::LinearAlgebra::distributed::Vector<GMGNumberType>, MGTransferType<dim,GMGNumberType>>>;
   ASPECT_INSTANTIATE(INSTANTIATE)
 
 #undef INSTANTIATE

@@ -1145,8 +1145,8 @@ namespace aspect
         mg_smoother_A[level].estimate_eigenvalues(temp_velocity);
         if (this->get_parameters().use_bfbt)
           {
-             mg_smoother_Laplace[level].estimate_eigenvalues(temp_pressure);
-             mg_smoother_Laplace_damped[level].estimate_eigenvalues(temp_pressure);
+            mg_smoother_Laplace[level].estimate_eigenvalues(temp_pressure);
+            mg_smoother_Laplace_damped[level].estimate_eigenvalues(temp_pressure);
 
           }
         else
