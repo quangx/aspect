@@ -1597,24 +1597,6 @@ namespace aspect
       }
   }
 
-  template<typename Range,
-           typename Domain,
-           typename Payload>
-  LinearOperator<Range, Domain, Payload> remove_mean_value(LinearOperator<Range,Domain,Payload> &exemplar)
-  {
-    LinearOperator<Range, Domain, Payload> return_op;
-
-    return_op.reinit_range_vector  = exemplar.reinit_range_vector;
-    return_op.reinit_domain_vector = exemplar.reinit_domain_vector;
-
-    return_op.vmult = [&](Range &dest, const Domain &src)
-    {
-
-      dest = src;
-      dest.add(-dest.mean_value());
-    };
-    return return_op;
-  }
 
 // Do not include entries associated with constrained dofs in average
 // for mean value removal.
@@ -1676,65 +1658,12 @@ namespace aspect
 
     try
       {
-
-
-        MatrixFreeStokesOperators::BC_invBT_Operator<BOperatorType, BTOperatorType>
-        Op_BC_invBT(B_operator, BT_operator, lumped_velocity_mass_matrix);
-        dealii::LinearOperator<VectorType> op_BC_invBT;
-
-
-        op_BC_invBT.reinit_range_vector=[&](VectorType &v, bool)
-        {
-          v.reinit(src);
-        };
-        op_BC_invBT.reinit_domain_vector=[&](VectorType &v, bool)
-        {
-          v.reinit(src);
-        };
-        op_BC_invBT.vmult=[&](VectorType &dst, const VectorType &src)
-        {
-          Op_BC_invBT.vmult(dst,src);
-        };
-
-
-        dealii::LinearOperator<VectorType> op_mp_preconditioner;
-        op_mp_preconditioner.reinit_range_vector=[&](VectorType &v, bool)
-        {
-          v.reinit(src);
-        };
-        op_mp_preconditioner.reinit_domain_vector=[&](VectorType &v, bool)
-        {
-          v.reinit(src);
-        };
-
         //precondition with solve
-        op_mp_preconditioner.vmult=[&](VectorType &dst, const VectorType &src)
-        {
-          dst=0.0;
-          for (unsigned int i = 0; i<2; ++i)
-            {
-
-              VectorType tmp;
-              VectorType residual=src;
-              tmp.reinit(src);
-              tmp=0.0;
-              Op_BC_invBT.vmult(tmp,dst);
-              residual-=tmp;
-              VectorType corrected;
-              corrected.reinit(dst);
-              mp_preconditioner.vmult(corrected,residual);
-              dst+=corrected;
-              dst.add(-dst.mean_value());
-            }
-
-
-        };
         auto remove_pressure_laplace_nullspace=[&](VectorType &v)
         {
           if (pressure_laplace_has_nullspace)
             remove_mean_value_free_dofs(v,constraints);
         };
-        auto rmv=remove_mean_value<>(op_BC_invBT);
         VectorType ptmp;
         VectorType ptmp2;
         ptmp.reinit(src);
@@ -1744,13 +1673,10 @@ namespace aspect
 
 
         VectorType rhs1=src; //nullspace removal
-        //       rhs1.add(-rhs1.mean_value());
         remove_pressure_laplace_nullspace(rhs1);
 
 
 
-//          SolverControl solver_control(5000, rhs1.l2_norm() * solver_tolerance, false, true);
-//         SolverCG<VectorType> solver(solver_control,mem);
 
         ptmp = 0;
         mp_preconditioner_damped.vmult(ptmp,rhs1);
@@ -1758,8 +1684,6 @@ namespace aspect
         remove_pressure_laplace_nullspace(ptmp);
 
 
-//           solver.solve(rmv*op_BC_invBT_damped, ptmp, rhs1, mp_preconditioner);
-//          n_iterations_ += solver_control.last_step();
 
         {
           dealii::LinearAlgebra::distributed::BlockVector<double> block_src;
@@ -1787,24 +1711,14 @@ namespace aspect
         }
 
         VectorType rhs2=ptmp2;
-//         rhs2.add(-rhs2.mean_value());
 
         remove_pressure_laplace_nullspace(rhs2);
 
 
         dst = 0;
         mp_preconditioner.vmult(dst,rhs2);
-//          if (std::abs(dst.mean_value())>(1e-6*rhs2.l2_norm()))
-//            {
-//              std::cout<<"dst mean value is "<<dst.mean_value();
-//            }
-//          solver_control.set_tolerance(solver_tolerance*rhs2.l2_norm());
-//          solver.solve(rmv*op_BC_invBT, dst, rhs2, mp_preconditioner);
-
-//          dst.add(-dst.mean_value());
 
         remove_pressure_laplace_nullspace(dst);
-//         n_iterations_ += solver_control.last_step();
 
 
       }
@@ -1835,7 +1749,7 @@ namespace aspect
 
 
 
-// explicit instantiationsdealii.mak
+// explicit instantiations
 namespace aspect
 {
 #define INSTANTIATE(dim) \

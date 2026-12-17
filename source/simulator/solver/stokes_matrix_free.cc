@@ -138,23 +138,6 @@ namespace aspect
         free_velocity_boundaries.insert(id);
       }
     pressure_laplace_has_nullspace = free_velocity_boundaries.empty();
-    // ---- DEBUG diagnostic: how was each boundary classified? ----
-    for (const auto id : this->get_geometry_model().get_used_boundary_indicators())
-      {
-        std::string kind;
-        if (periodic.count(id))                                     kind = "periodic (interior)";
-        else if (bvm.get_zero_boundary_velocity_indicators().count(id)) kind = "zero velocity (no-slip)";
-        else if (tang.count(id))                                    kind = "tangential (free-slip)";
-        else if (masked.count(id))                                  kind = (masked_ok[id] == 1)
-                                                                             ? "prescribed, masked (normal constrained)"
-                                                                             : "prescribed, masked (normal FREE)";
-        else if (constrained.count(id))                             kind = "prescribed (all components)";
-        else                                                        kind = "FREE (traction/open)";
-
-        this->get_pcout() << "  boundary " << id << " ("
-                          << this->get_geometry_model().translate_id_to_symbol_name(id)
-                          << "): " << kind << std::endl;
-      }
     this->get_pcout() << "  pressure Laplace has nullspace: "
                       << (pressure_laplace_has_nullspace ? "yes (remove mean)"
                           : "no (Dirichlet p=0 on free boundaries)")

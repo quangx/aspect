@@ -123,7 +123,7 @@ namespace aspect
     AssertThrow(!this->get_parameters().use_locally_conservative_discretization, ExcNotImplemented());
     // Likely unnecessary to have a local smoothing implementation of weighted
     // BFBT.
-    AssertThrow(!this->get_parameters().use_locally_conservative_discretization, ExcNotImplemented());
+    AssertThrow(!this->get_parameters().use_bfbt, ExcNotImplemented());
 
     // sanity check:
     Assert(this->introspection().variable("velocity").block_index==0, ExcNotImplemented());

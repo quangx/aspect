@@ -1145,15 +1145,9 @@ namespace aspect
         mg_smoother_A[level].estimate_eigenvalues(temp_velocity);
         if (this->get_parameters().use_bfbt)
           {
-            auto eigenvalue_info = mg_smoother_Laplace[level].estimate_eigenvalues(temp_pressure);
-//            this->get_pcout()<<" level: "<<level<<" lambda_min: "<<
-//                             eigenvalue_info.min_eigenvalue_estimate<<", lambda_max:"
-//                             <<eigenvalue_info.max_eigenvalue_estimate<<" ]"<<std::endl;
-            auto eigenvalue_info_damped = mg_smoother_Laplace_damped[level].estimate_eigenvalues(temp_pressure);
+             mg_smoother_Laplace[level].estimate_eigenvalues(temp_pressure);
+             mg_smoother_Laplace_damped[level].estimate_eigenvalues(temp_pressure);
 
-//            this->get_pcout()<<" level: "<<level<<" lambda_min: "<<
-//                             eigenvalue_info_damped.min_eigenvalue_estimate<<", lambda_max:"
-//                             <<eigenvalue_info_damped.max_eigenvalue_estimate<<" ]"<<std::endl;
           }
         else
           {
@@ -1215,7 +1209,7 @@ namespace aspect
     MGCoarseGridApplySmoother<VectorType> mg_coarse_Schur;
 
 
-    //Pressure laplace for diag BFBT GMG
+    //Pressure Laplace operator for weighted BFBT GMG
     MGCoarseGridApplySmoother<VectorType> mg_coarse_Laplace;
     internal::MGCoarseGridApplySmootherRemoveNullspace<VectorType> mg_coarse_Laplace_remove_ns;
 
@@ -1290,8 +1284,8 @@ namespace aspect
     Multigrid<VectorType> mg_Laplace(mg_matrix_Laplace,
                                      coarse_Laplace,
                                      *mg_transfer_Schur_complement,
-                                     mg_smoother_Laplace/*_remove_ns*/,
-                                     mg_smoother_Laplace/*_remove_ns*/,
+                                     mg_smoother_Laplace,
+                                     mg_smoother_Laplace,
                                      min_level,
                                      max_level);
 
