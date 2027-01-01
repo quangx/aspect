@@ -18,6 +18,7 @@ subsection Solver parameters
     set Maximum number of expensive Stokes solver steps = 0
     set Linear solver tolerance                         = 1e-8
     set GMRES solver restart length                     = 100
+    set Use weighted BFBT for Schur complement          = true
   end
 
   subsection Matrix Free
